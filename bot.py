@@ -14,29 +14,38 @@ from datetime import datetime, timezone
 PAIS = "España"
 TOTAL_BANCAS = 350
 AVISOS = [30, 50, 80]                     # % de mesas escrutadas
-PAGINA = "https://viveclickcaba-sketch.github.io/elecciones/"
+PAGINA = "https://viveclickcaba-sketch.github.io/ELECCIONES/"
 MAX_PARTIDOS = 7                          # el resto va a "Otros"
 
-# Dirección de donde salen los resultados oficiales.
-# Se completa el sábado, cuando el Ministerio del Interior publique la web de resultados.
-FUENTE_RESULTADOS = ""
+# Resultados oficiales: web del Ministerio del Interior (resultados.29neleccionesgenerales.es)
+BASE = "https://resultados.29neleccionesgenerales.es/backend-difu"
+AMBITO_ESPANA = "00000000000000000000000b"   # España (total)
+ELECCION = 2                                 # 2 = Congreso
+ORDEN = 1
+MOMENTO_NOCHE = 1                            # 1 = escrutinio
+FUENTE_RESULTADOS = f"{BASE}/scope/data/getScopeData/{AMBITO_ESPANA}/{ORDEN}/{ELECCION}/{MOMENTO_NOCHE}/0"
+FUENTE_PARTIDOS = f"{BASE}/nomenclator/getPartidosColorAgrup"
 
 # Canales oficiales de YouTube (channel_id) y fuentes RSS de notas oficiales.
 CANALES_YOUTUBE = {
-    # "Nombre que se muestra": "UCxxxxxxxxxxxxxxxxxxxxxx",
+    "La Moncloa": "UCzJtDQ9b_Uq1tA5W_tMiMUQ",
+    "Ministerio del Interior": "UCBnSjxsoq23KHxv6df0e-hg",
 }
 FUENTES_NOTAS = {
-    # "La Moncloa": "https://.../rss.xml",
+    "La Moncloa": "https://www.lamoncloa.gob.es/Paginas/rss.aspx?tipo=42",
+    "La Moncloa · Ministerios": "https://www.lamoncloa.gob.es/Paginas/rss.aspx?tipo=2",
 }
 PALABRAS_NOTAS = ["elecci", "escrutinio", "votaci", "29n", "29-n", "jornada electoral", "participaci"]
 
 # ------------------------------------------------------------------
-TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
-CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
+TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 AQUI = os.path.dirname(os.path.abspath(__file__))
 DATOS = os.path.join(AQUI, "datos.json")
 ESTADO = os.path.join(AQUI, "estado.json")
-UA = {"User-Agent": "Mozilla/5.0 (RadarElecciones VIVE)"}
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36",
+      "Accept": "application/json, text/plain, */*",
+      "Referer": "https://resultados.29neleccionesgenerales.es/"}
 
 
 def leer(url, timeout=25):
@@ -81,25 +90,47 @@ def coma(x, dec=1):
 # ------------------------------------------------------------------
 # RESULTADOS
 # ------------------------------------------------------------------
+def pro(v):
+    """Los números oficiales vienen como {"pro": provisional, "def": definitivo}."""
+    if isinstance(v, dict):
+        return v.get("pro") or 0
+    return v or 0
+
+
+def nombres_partidos():
+    """Devuelve {codigo: (siglas, color)} de la convocatoria actual del Congreso."""
+    data = json.loads(leer(FUENTE_PARTIDOS))
+    elec = next(e for e in data["elecciones"] if e["eleccion"] == ELECCION)
+    convs = elec["convocatoria"]
+    actual = max(convs.keys(), key=lambda k: (k[-2:], k[:2]))   # "11-26" es más nueva que "07-23"
+    return {c: (p.get("siglas") or p.get("nombre"), p.get("color")) for c, p in convs[actual]["partidos"].items()}
+
+
 def leer_resultados():
-    """Devuelve {"escrutado": %, "participacion": %, "partidos": [{"n","p","b"}...]} o None.
-    La forma exacta de leer la web oficial se completa el sábado."""
-    if not FUENTE_RESULTADOS:
-        return None
+    """Devuelve {"escrutado", "participacion", "partidos": [{"n","c","p","b"}]} o None."""
     raw = json.loads(leer(FUENTE_RESULTADOS))
-    return interpretar(raw)
-
-
-def interpretar(raw):
-    # Se ajusta el sábado a la forma real de los datos oficiales.
-    return None
+    esc = raw["scope"]["escrutinio"]
+    escrutado = float(pro(esc.get("porcMesasEscrutadas")))
+    if escrutado <= 0:
+        return {"escrutado": 0}
+    nombres = nombres_partidos()
+    partidos = []
+    for p in esc.get("partidos") or []:
+        porc, bancas = float(pro(p.get("porcentaje"))), int(pro(p.get("cargos")))
+        if porc <= 0 and bancas <= 0:
+            continue
+        sig, color = nombres.get(str(p.get("codigo")), (f"Partido {p.get('codigo')}", None))
+        partidos.append({"n": sig, "c": color, "p": round(porc, 2), "b": bancas})
+    return {"escrutado": round(escrutado, 2),
+            "participacion": round(float(pro(esc.get("participacion"))), 2),
+            "partidos": partidos}
 
 
 def ordenar_partidos(partidos):
     partidos = sorted(partidos, key=lambda p: (p.get("b", 0), p.get("p", 0)), reverse=True)
     top, resto = partidos[:MAX_PARTIDOS], partidos[MAX_PARTIDOS:]
     if resto:
-        top.append({"n": "Otros",
+        top.append({"n": "Otros", "c": "#888888",
                     "p": round(sum(p.get("p", 0) for p in resto), 2),
                     "b": sum(p.get("b", 0) for p in resto)})
     return top
@@ -159,8 +190,15 @@ def traer_notas():
 # ------------------------------------------------------------------
 def main():
     if "prueba" in sys.argv:
-        ok = telegram(f"✅ <b>Radar Elecciones conectado</b>\nTe voy a avisar al {', '.join(str(a) + '%' for a in AVISOS)} "
-                      f"de mesas escrutadas.\n👉 {PAGINA}")
+        try:
+            r = leer_resultados()
+            n = len(nombres_partidos())
+            fuente = f"✅ Acceso a los datos oficiales: OK ({n} candidaturas, {coma(r['escrutado'])}% escrutado)"
+        except Exception as e:
+            fuente = f"⚠️ No pude leer los datos oficiales: {e}"
+        ok = telegram(f"✅ <b>Radar Elecciones conectado</b>\n{fuente}\nTe voy a avisar al "
+                      f"{', '.join(str(a) + '%' for a in AVISOS)} de mesas escrutadas.\n👉 {PAGINA}")
+        print(fuente)
         print("Mensaje de prueba enviado" if ok else "No se pudo enviar")
         return
 
