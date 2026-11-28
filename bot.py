@@ -1,0 +1,196 @@
+"""
+Radar Elecciones · bot
+- Lee los resultados oficiales y los guarda en datos.json (la página los lee de ahí).
+- Avisa por Telegram cuando las mesas escrutadas pasan el 30%, 50% y 80%.
+- Trae videos (YouTube) y notas oficiales (RSS) para "Lo que se dice".
+Solo usa librerías que ya vienen con Python (no hay que instalar nada).
+"""
+import json, os, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+
+# ------------------------------------------------------------------
+# CONFIGURACIÓN (lo que cambia en cada elección)
+# ------------------------------------------------------------------
+PAIS = "España"
+TOTAL_BANCAS = 350
+AVISOS = [30, 50, 80]                     # % de mesas escrutadas
+PAGINA = "https://viveclickcaba-sketch.github.io/elecciones/"
+MAX_PARTIDOS = 7                          # el resto va a "Otros"
+
+# Dirección de donde salen los resultados oficiales.
+# Se completa el sábado, cuando el Ministerio del Interior publique la web de resultados.
+FUENTE_RESULTADOS = ""
+
+# Canales oficiales de YouTube (channel_id) y fuentes RSS de notas oficiales.
+CANALES_YOUTUBE = {
+    # "Nombre que se muestra": "UCxxxxxxxxxxxxxxxxxxxxxx",
+}
+FUENTES_NOTAS = {
+    # "La Moncloa": "https://.../rss.xml",
+}
+PALABRAS_NOTAS = ["elecci", "escrutinio", "votaci", "29n", "29-n", "jornada electoral", "participaci"]
+
+# ------------------------------------------------------------------
+TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
+CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
+AQUI = os.path.dirname(os.path.abspath(__file__))
+DATOS = os.path.join(AQUI, "datos.json")
+ESTADO = os.path.join(AQUI, "estado.json")
+UA = {"User-Agent": "Mozilla/5.0 (RadarElecciones VIVE)"}
+
+
+def leer(url, timeout=25):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def cargar(path, defecto):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return defecto
+
+
+def guardar(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+
+
+def telegram(texto):
+    if not TOKEN or not CHAT:
+        print("Falta TELEGRAM_TOKEN o TELEGRAM_CHAT_ID")
+        return False
+    data = urllib.parse.urlencode({
+        "chat_id": CHAT, "text": texto, "parse_mode": "HTML",
+        "disable_web_page_preview": "true",
+    }).encode()
+    try:
+        urllib.request.urlopen(f"https://api.telegram.org/bot{TOKEN}/sendMessage", data=data, timeout=20)
+        return True
+    except Exception as e:
+        print("Error al mandar a Telegram:", e)
+        return False
+
+
+def coma(x, dec=1):
+    return f"{x:.{dec}f}".replace(".", ",")
+
+
+# ------------------------------------------------------------------
+# RESULTADOS
+# ------------------------------------------------------------------
+def leer_resultados():
+    """Devuelve {"escrutado": %, "participacion": %, "partidos": [{"n","p","b"}...]} o None.
+    La forma exacta de leer la web oficial se completa el sábado."""
+    if not FUENTE_RESULTADOS:
+        return None
+    raw = json.loads(leer(FUENTE_RESULTADOS))
+    return interpretar(raw)
+
+
+def interpretar(raw):
+    # Se ajusta el sábado a la forma real de los datos oficiales.
+    return None
+
+
+def ordenar_partidos(partidos):
+    partidos = sorted(partidos, key=lambda p: (p.get("b", 0), p.get("p", 0)), reverse=True)
+    top, resto = partidos[:MAX_PARTIDOS], partidos[MAX_PARTIDOS:]
+    if resto:
+        top.append({"n": "Otros",
+                    "p": round(sum(p.get("p", 0) for p in resto), 2),
+                    "b": sum(p.get("b", 0) for p in resto)})
+    return top
+
+
+def mensaje_aviso(nivel, r):
+    lineas = [f"🗳️ <b>{PAIS}: {nivel}% de mesas escrutadas</b>",
+              f"(van {coma(r['escrutado'])}% · participación {coma(r.get('participacion', 0))}%)", ""]
+    for p in r["partidos"]:
+        lineas.append(f"<b>{p['n']}</b>  {coma(p['p'])}% · {p['b']} bancas")
+    lineas += ["", f"Mayoría absoluta: {TOTAL_BANCAS // 2 + 1} bancas", f"👉 {PAGINA}"]
+    return "\n".join(lineas)
+
+
+# ------------------------------------------------------------------
+# LO QUE SE DICE
+# ------------------------------------------------------------------
+ATOM = "{http://www.w3.org/2005/Atom}"
+YT = "{http://www.youtube.com/xml/schemas/2015}"
+
+
+def traer_videos():
+    out = []
+    for canal, cid in CANALES_YOUTUBE.items():
+        try:
+            root = ET.fromstring(leer(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}"))
+            for e in root.findall(f"{ATOM}entry")[:5]:
+                out.append({"id": e.findtext(f"{YT}videoId"), "titulo": e.findtext(f"{ATOM}title"),
+                            "canal": canal, "fecha": e.findtext(f"{ATOM}published")})
+        except Exception as ex:
+            print("Video", canal, ex)
+    out.sort(key=lambda v: v.get("fecha") or "", reverse=True)
+    return out[:6]
+
+
+def traer_notas():
+    out = []
+    for fuente, url in FUENTES_NOTAS.items():
+        try:
+            root = ET.fromstring(leer(url))
+            for it in root.iter("item"):
+                titulo = (it.findtext("title") or "").strip()
+                if not any(k in titulo.lower() for k in PALABRAS_NOTAS):
+                    continue
+                fecha = it.findtext("pubDate") or ""
+                try:
+                    fecha = datetime.strptime(fecha[:25].strip(), "%a, %d %b %Y %H:%M:%S").replace(tzinfo=timezone.utc).isoformat()
+                except Exception:
+                    pass
+                out.append({"titulo": titulo, "url": (it.findtext("link") or "").strip(), "fuente": fuente, "fecha": fecha})
+        except Exception as ex:
+            print("Notas", fuente, ex)
+    out.sort(key=lambda n: n.get("fecha") or "", reverse=True)
+    return out[:6]
+
+
+# ------------------------------------------------------------------
+def main():
+    if "prueba" in sys.argv:
+        ok = telegram(f"✅ <b>Radar Elecciones conectado</b>\nTe voy a avisar al {', '.join(str(a) + '%' for a in AVISOS)} "
+                      f"de mesas escrutadas.\n👉 {PAGINA}")
+        print("Mensaje de prueba enviado" if ok else "No se pudo enviar")
+        return
+
+    datos = cargar(DATOS, {})
+    estado = cargar(ESTADO, {"avisados": []})
+
+    try:
+        r = leer_resultados()
+    except Exception as e:
+        print("No se pudieron leer los resultados:", e)
+        r = None
+
+    if r and r.get("escrutado", 0) > 0:
+        r["partidos"] = ordenar_partidos(r["partidos"])
+        datos.update({"actualizado": datetime.now(timezone.utc).isoformat(), "total": TOTAL_BANCAS,
+                      "escrutado": r["escrutado"], "participacion": r.get("participacion", 0),
+                      "partidos": r["partidos"]})
+        # avisos: solo el nivel más alto alcanzado que todavía no se avisó
+        nuevos = [a for a in AVISOS if r["escrutado"] >= a and a not in estado["avisados"]]
+        if nuevos:
+            if telegram(mensaje_aviso(max(nuevos), r)):
+                estado["avisados"] += nuevos
+    else:
+        print("Todavía no hay resultados.")
+
+    datos["videos"] = traer_videos() or datos.get("videos", [])
+    datos["notas"] = traer_notas() or datos.get("notas", [])
+    guardar(DATOS, datos)
+    guardar(ESTADO, estado)
+
+
+if __name__ == "__main__":
+    main()
