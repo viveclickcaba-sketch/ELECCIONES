@@ -1,7 +1,13 @@
 {
- "actualizado": "2026-11-29T20:25:18.534676+00:00",
+ "actualizado": "2026-11-29T21:24:12.178698+00:00",
  "total": 350,
  "videos": [
+  {
+   "id": "DB5tP9b3KEQ",
+   "titulo": "Rueda de prensa de la portavoz del Gobierno y el ministro del Interior",
+   "canal": "La Moncloa",
+   "fecha": "2026-11-29T09:46:31+00:00"
+  },
   {
    "id": "mfz4b3Iem_U",
    "titulo": "Rueda de prensa de la secretaria de Estado de Comunicación y la Subsecretaria del Interior",
@@ -25,12 +31,6 @@
    "titulo": "Rueda de prensa posterior al Consejo de Ministros y Ministras  - 24 de noviembre",
    "canal": "La Moncloa",
    "fecha": "2026-11-24T23:59:54+00:00"
-  },
-  {
-   "id": "XdZapDu65ho",
-   "titulo": "El Gobierno amplía los permisos por nacimiento y fallecimiento",
-   "canal": "La Moncloa",
-   "fecha": "2026-11-24T18:56:36+00:00"
   },
   {
    "id": "tUaAaiFi6fk",
@@ -59,55 +59,86 @@
    "fecha": "2026-11-27T12:34:00+00:00"
   }
  ],
- "escrutado": 17.42,
+ "escrutado": 76.93,
  "partidos": [
   {
    "n": "PP",
    "c": null,
-   "p": 30.51,
-   "b": 128
+   "p": 32.21,
+   "b": 134
   },
   {
    "n": "PSOE",
    "c": null,
-   "p": 30.33,
-   "b": 113
+   "p": 29.19,
+   "b": 117
   },
   {
    "n": "VOX",
    "c": null,
-   "p": 14.44,
-   "b": 47
-  },
-  {
-   "n": "FA",
-   "c": null,
-   "p": 3.69,
-   "b": 11
+   "p": 15.84,
+   "b": 50
   },
   {
    "n": "ERC",
    "c": null,
-   "p": 2.54,
+   "p": 3.19,
+   "b": 11
+  },
+  {
+   "n": "FA",
+   "c": null,
+   "p": 4.9,
    "b": 10
   },
   {
    "n": "EH BILDU",
    "c": null,
-   "p": 5.47,
+   "p": 2.2,
    "b": 7
   },
   {
    "n": "JxCat",
    "c": null,
-   "p": 1.34,
+   "p": 1.62,
    "b": 5
   },
   {
    "n": "ADELANTE ANDALUCÍA",
    "c": null,
-   "p": 1.48,
+   "p": 1.94,
    "b": 4
+  },
+  {
+   "n": "COMPROMIS-EUPV-PODEM-ERPV",
+   "c": null,
+   "p": 1.49,
+   "b": 3
+  },
+  {
+   "n": "EAJ-PNV",
+   "c": null,
+   "p": 1.12,
+   "b": 3
+  },
+  {
+   "n": "BNG",
+   "c": null,
+   "p": 1.03,
+   "b": 2
+  },
+  {
+   "n": "UPN-PP",
+   "c": null,
+   "p": 0.44,
+   "b": 2
+  },
+  {
+   "n": "CAN",
+   "c": null,
+   "p": 0.13,
+   "b": 2
   }
- ]
+ ],
+ "participacion": 79.55
 }

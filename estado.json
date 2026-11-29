@@ -1,4 +1,7 @@
 {
- "avisados": [],
- "tg_offset": 183855905
+ "avisados": [
+  30,
+  50
+ ],
+ "tg_offset": 183855906
 }
