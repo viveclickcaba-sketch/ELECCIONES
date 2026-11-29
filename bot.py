@@ -5,7 +5,7 @@ Radar Elecciones · bot
 - Trae videos (YouTube) y notas oficiales (RSS) para "Lo que se dice".
 Solo usa librerías que ya vienen con Python (no hay que instalar nada).
 """
-import json, os, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+import json, os, re, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
 # ------------------------------------------------------------------
@@ -83,6 +83,10 @@ def telegram(texto):
         return False
 
 
+def esc_html(t):
+    return str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
 def coma(x, dec=1):
     return f"{x:.{dec}f}".replace(".", ",")
 
@@ -140,7 +144,7 @@ def mensaje_aviso(nivel, r):
     lineas = [f"🗳️ <b>{PAIS}: {nivel}% de mesas escrutadas</b>",
               f"(van {coma(r['escrutado'])}% · participación {coma(r.get('participacion', 0))}%)", ""]
     for p in r["partidos"]:
-        lineas.append(f"<b>{p['n']}</b>  {coma(p['p'])}% · {p['b']} bancas")
+        lineas.append(f"<b>{esc_html(p['n'])}</b>  {coma(p['p'])}% · {p['b']} bancas")
     lineas += ["", f"Mayoría absoluta: {TOTAL_BANCAS // 2 + 1} bancas", f"👉 {PAGINA}"]
     return "\n".join(lineas)
 
@@ -188,6 +192,72 @@ def traer_notas():
 
 
 # ------------------------------------------------------------------
+# RESPALDO: CARGA POR TELEGRAM
+# Si la compu no está prendida, se le manda al bot un mensaje así:
+#   52,3 · PP 33,4 135 · PSOE 29,1 110 · VOX 15,2 55 · part 66,1
+# (% de mesas escrutadas, después cada partido con % y bancas; "part" es opcional)
+# ------------------------------------------------------------------
+NUM = r"(\d+(?:[.,]\d+)?)"
+AYUDA = ("Para cargar resultados a mano mandame un mensaje así:\n\n"
+         "<code>52,3 · PP 33,4 135 · PSOE 29,1 110 · VOX 15,2 55 · part 66,1</code>\n\n"
+         "Primero el % de mesas escrutadas, después cada partido con su % y sus bancas. "
+         "\"part\" (participación) es opcional. Puede ir todo en una línea o un partido por renglón.")
+
+
+def num(x):
+    return float(x.replace(",", "."))
+
+
+def interpretar_manual(texto):
+    t = re.sub(r"[·;\n]", " | ", texto)
+    m = re.match(r"\s*" + NUM + r"\s*%?", t)
+    if not m:
+        return None
+    resto = t[m.end():]
+    part = None
+    mp = re.search(r"part\w*\.?\s*:?\s*" + NUM, resto, re.I)
+    if mp:
+        part = num(mp.group(1))
+        resto = resto[:mp.start()] + " | " + resto[mp.end():]
+    partidos = []
+    for mm in re.finditer(r"([A-Za-zÁÉÍÓÚÜÑáéíóúüñ][^\d|]*?)\s+" + NUM + r"\s*%?\s+(\d+)", resto):
+        partidos.append({"n": mm.group(1).strip(" :-"), "c": None, "p": num(mm.group(2)), "b": int(mm.group(3))})
+    if not partidos:
+        return None
+    r = {"escrutado": num(m.group(1)), "partidos": partidos}
+    if part is not None:
+        r["participacion"] = part
+    return r
+
+
+def leer_telegram(estado):
+    """Devuelve el último mensaje con resultados que mandaste al bot (o None)."""
+    if not TOKEN or not CHAT:
+        return None
+    url = f"https://api.telegram.org/bot{TOKEN}/getUpdates?timeout=0&offset={estado.get('tg_offset', 0)}"
+    try:
+        data = json.loads(leer(url))
+    except Exception as e:
+        print("No pude leer Telegram:", e)
+        return None
+    ultimo = None
+    for u in data.get("result", []):
+        estado["tg_offset"] = u["update_id"] + 1
+        msg = u.get("message") or {}
+        if str(msg.get("chat", {}).get("id")) != CHAT:
+            continue
+        texto = (msg.get("text") or "").strip()
+        if not texto:
+            continue
+        r = interpretar_manual(texto)
+        if r:
+            ultimo = r
+        else:
+            telegram("🤔 No entendí ese mensaje.\n\n" + AYUDA)
+    return ultimo
+
+
+# ------------------------------------------------------------------
 def main():
     if "prueba" in sys.argv:
         try:
@@ -204,29 +274,39 @@ def main():
 
     datos = cargar(DATOS, {})
     estado = cargar(ESTADO, {"avisados": []})
+    cambio = False
 
+    # 1) Resultados oficiales (desde GitHub suelen estar bloqueados; los lee la compu)
     try:
         r = leer_resultados()
     except Exception as e:
-        print("No se pudieron leer los resultados:", e)
+        print("No se pudieron leer los resultados oficiales:", e)
         r = None
-
     if r and r.get("escrutado", 0) > 0:
         r["partidos"] = ordenar_partidos(r["partidos"])
-        datos.update({"actualizado": datetime.now(timezone.utc).isoformat(), "total": TOTAL_BANCAS,
-                      "escrutado": r["escrutado"], "participacion": r.get("participacion", 0),
-                      "partidos": r["partidos"]})
-        # avisos: solo el nivel más alto alcanzado que todavía no se avisó
+        datos.update({"total": TOTAL_BANCAS, "escrutado": r["escrutado"],
+                      "participacion": r.get("participacion", 0), "partidos": r["partidos"]})
+        cambio = True
         nuevos = [a for a in AVISOS if r["escrutado"] >= a and a not in estado["avisados"]]
-        if nuevos:
-            if telegram(mensaje_aviso(max(nuevos), r)):
-                estado["avisados"] += nuevos
-    else:
-        print("Todavía no hay resultados.")
+        if nuevos and telegram(mensaje_aviso(max(nuevos), r)):
+            estado["avisados"] += nuevos
 
-    datos["videos"] = traer_videos() or datos.get("videos", [])
-    datos["notas"] = traer_notas() or datos.get("notas", [])
-    guardar(DATOS, datos)
+    # 2) Respaldo: lo que mandaste por Telegram
+    m = leer_telegram(estado)
+    if m:
+        datos.update({"total": TOTAL_BANCAS, "escrutado": m["escrutado"], "partidos": m["partidos"]})
+        if "participacion" in m:
+            datos["participacion"] = m["participacion"]
+        cambio = True
+        telegram(f"✅ Página actualizada: {coma(m['escrutado'])}% escrutado, {len(m['partidos'])} partidos.\n👉 {PAGINA}")
+
+    if cambio:
+        datos["actualizado"] = datetime.now(timezone.utc).isoformat()
+        datos["videos"] = traer_videos() or datos.get("videos", [])
+        datos["notas"] = traer_notas() or datos.get("notas", [])
+        guardar(DATOS, datos)
+    else:
+        print("Sin novedades.")
     guardar(ESTADO, estado)
 
 
