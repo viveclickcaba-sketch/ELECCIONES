@@ -1,62 +1,125 @@
 {
-    "actualizado":  "2026-11-29T00:38:40.3858085Z",
-    "total":  350,
-    "videos":  [
-                   {
-                       "id":  "LWviOSt-4H4",
-                       "titulo":  "Rueda de prensa posterior al Consejo de Ministros y Ministras  - 24 de noviembre",
-                       "canal":  "La Moncloa",
-                       "fecha":  "2026-11-24T23:59:54+00:00"
-                   },
-                   {
-                       "id":  "XdZapDu65ho",
-                       "titulo":  "El Gobierno amplía los permisos por nacimiento y fallecimiento",
-                       "canal":  "La Moncloa",
-                       "fecha":  "2026-11-24T18:56:36+00:00"
-                   },
-                   {
-                       "id":  "-K17-qJDqkY",
-                       "titulo":  "Encomienda de la Orden del Mérito Civil a Nevenka Fernández | Recursos Multimedia",
-                       "canal":  "La Moncloa",
-                       "fecha":  "2026-11-24T14:51:18+00:00"
-                   },
-                   {
-                       "id":  "P4fT-8zpGcw",
-                       "titulo":  "\"La finalidad de este impuesto es destinarlo a vivienda\", Arcadi España",
-                       "canal":  "La Moncloa",
-                       "fecha":  "2026-11-24T12:57:42+00:00"
-                   },
-                   {
-                       "id":  "xRHKxvKhUCI",
-                       "titulo":  "\"Permisos por fallecimiento hasta diez días en el primer grado de consanguinidad\", Yolanda Díaz",
-                       "canal":  "La Moncloa",
-                       "fecha":  "2026-11-24T12:54:28+00:00"
-                   },
-                   {
-                       "id":  "tUaAaiFi6fk",
-                       "titulo":  "Un escenario fuera de prisión",
-                       "canal":  "Ministerio del Interior",
-                       "fecha":  "2026-10-23T07:55:49+00:00"
-                   }
-               ],
-    "notas":  [
-                  {
-                      "titulo":  "Una web y una app facilitarán el seguimiento en tiempo real de los resultados electorales del 29N",
-                      "url":  "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/interior/Paginas/2026/261126-app-seguimiento-resultados-electorales.aspx?qfr=2",
-                      "fuente":  "La Moncloa - Ministerios",
-                      "fecha":  "2026-11-28T09:45:00.0000000Z"
-                  },
-                  {
-                      "titulo":  "Una web y una app facilitarán el seguimiento en tiempo real de los resultados electorales del 29N",
-                      "url":  "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/interior/Paginas/2026/261126-app-seguimiento-resultados-electorales.aspx?qfr=42",
-                      "fuente":  "La Moncloa",
-                      "fecha":  "2026-11-28T09:45:00.0000000Z"
-                  },
-                  {
-                      "titulo":  "29N: guía básica sobre las elecciones generales y el proceso electoral",
-                      "url":  "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/interior/Paginas/guia-dudas-elecciones-generales-29n.aspx?qfr=42",
-                      "fuente":  "La Moncloa",
-                      "fecha":  "2026-11-27T12:34:00.0000000Z"
-                  }
-              ]
+ "actualizado": "2026-11-29T20:09:05.190677+00:00",
+ "total": 350,
+ "videos": [
+  {
+   "id": "mfz4b3Iem_U",
+   "titulo": "Rueda de prensa de la secretaria de Estado de Comunicación y la Subsecretaria del Interior",
+   "canal": "La Moncloa",
+   "fecha": "2026-11-29T09:45:09+00:00"
+  },
+  {
+   "id": "K4QiSeaLSag",
+   "titulo": "Rueda de prensa de la secretaria de Estado de Comunicación y la subsecretaria del Interior",
+   "canal": "La Moncloa",
+   "fecha": "2026-11-29T09:44:37+00:00"
+  },
+  {
+   "id": "Z9sWQ8UOnoU",
+   "titulo": "Rueda de prensa de la secretaria de Estado de Comunicación y la Subsecretaria del Interior",
+   "canal": "La Moncloa",
+   "fecha": "2026-11-29T09:44:11+00:00"
+  },
+  {
+   "id": "LWviOSt-4H4",
+   "titulo": "Rueda de prensa posterior al Consejo de Ministros y Ministras  - 24 de noviembre",
+   "canal": "La Moncloa",
+   "fecha": "2026-11-24T23:59:54+00:00"
+  },
+  {
+   "id": "XdZapDu65ho",
+   "titulo": "El Gobierno amplía los permisos por nacimiento y fallecimiento",
+   "canal": "La Moncloa",
+   "fecha": "2026-11-24T18:56:36+00:00"
+  },
+  {
+   "id": "tUaAaiFi6fk",
+   "titulo": "Un escenario fuera de prisión",
+   "canal": "Ministerio del Interior",
+   "fecha": "2026-10-23T07:55:49+00:00"
+  }
+ ],
+ "notas": [
+  {
+   "titulo": "Una web y una app facilitarán el seguimiento en tiempo real de los resultados electorales del 29N",
+   "url": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/interior/Paginas/2026/261126-app-seguimiento-resultados-electorales.aspx?qfr=42",
+   "fuente": "La Moncloa",
+   "fecha": "2026-11-28T09:45:00+00:00"
+  },
+  {
+   "titulo": "Una web y una app facilitarán el seguimiento en tiempo real de los resultados electorales del 29N",
+   "url": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/interior/Paginas/2026/261126-app-seguimiento-resultados-electorales.aspx?qfr=2",
+   "fuente": "La Moncloa · Ministerios",
+   "fecha": "2026-11-28T09:45:00+00:00"
+  },
+  {
+   "titulo": "29N: guía básica sobre las elecciones generales y el proceso electoral",
+   "url": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/interior/Paginas/guia-dudas-elecciones-generales-29n.aspx?qfr=42",
+   "fuente": "La Moncloa",
+   "fecha": "2026-11-27T12:34:00+00:00"
+  }
+ ],
+ "escrutado": 6.79,
+ "partidos": [
+  {
+   "n": "PP",
+   "c": null,
+   "p": 29.82,
+   "b": 121
+  },
+  {
+   "n": "PSOE",
+   "c": null,
+   "p": 30.6,
+   "b": 115
+  },
+  {
+   "n": "VOX",
+   "c": null,
+   "p": 13.37,
+   "b": 50
+  },
+  {
+   "n": "ERC",
+   "c": null,
+   "p": 1.89,
+   "b": 11
+  },
+  {
+   "n": "FA",
+   "c": null,
+   "p": 3.24,
+   "b": 10
+  },
+  {
+   "n": "EH BILDU",
+   "c": null,
+   "p": 7.91,
+   "b": 8
+  },
+  {
+   "n": "JxCat",
+   "c": null,
+   "p": 1.03,
+   "b": 5
+  },
+  {
+   "n": "ADELANTE ANDALUCÍA",
+   "c": null,
+   "p": 1.09,
+   "b": 4
+  },
+  {
+   "n": "EAJ-PNV",
+   "c": null,
+   "p": 4.65,
+   "b": 3
+  },
+  {
+   "n": "COMPROMIS-EUPV-PODEM-ERPV",
+   "c": null,
+   "p": 1.08,
+   "b": 3
+  }
+ ]
 }
