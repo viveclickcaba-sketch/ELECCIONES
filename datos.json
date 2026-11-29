@@ -1,60 +1,62 @@
 {
- "videos": [
-  {
-   "id": "OMr7WG8jtE0",
-   "titulo": "Rueda de prensa de la Secretaria de Estado de Comunicación y la Subsecretaria del Interior",
-   "canal": "La Moncloa",
-   "fecha": "2026-11-28T10:57:55+00:00"
-  },
-  {
-   "id": "LWviOSt-4H4",
-   "titulo": "Rueda de prensa posterior al Consejo de Ministros y Ministras  - 24 de noviembre",
-   "canal": "La Moncloa",
-   "fecha": "2026-11-24T23:59:54+00:00"
-  },
-  {
-   "id": "XdZapDu65ho",
-   "titulo": "El Gobierno amplía los permisos por nacimiento y fallecimiento",
-   "canal": "La Moncloa",
-   "fecha": "2026-11-24T18:56:36+00:00"
-  },
-  {
-   "id": "-K17-qJDqkY",
-   "titulo": "Encomienda de la Orden del Mérito Civil a Nevenka Fernández | Recursos Multimedia",
-   "canal": "La Moncloa",
-   "fecha": "2026-11-24T14:51:18+00:00"
-  },
-  {
-   "id": "P4fT-8zpGcw",
-   "titulo": "\"La finalidad de este impuesto es destinarlo a vivienda\", Arcadi España",
-   "canal": "La Moncloa",
-   "fecha": "2026-11-24T12:57:42+00:00"
-  },
-  {
-   "id": "tUaAaiFi6fk",
-   "titulo": "Un escenario fuera de prisión",
-   "canal": "Ministerio del Interior",
-   "fecha": "2026-10-23T07:55:49+00:00"
-  }
- ],
- "notas": [
-  {
-   "titulo": "Una web y una app facilitarán el seguimiento en tiempo real de los resultados electorales del 29N",
-   "url": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/interior/Paginas/2026/261126-app-seguimiento-resultados-electorales.aspx?qfr=42",
-   "fuente": "La Moncloa",
-   "fecha": "2026-11-28T09:45:00+00:00"
-  },
-  {
-   "titulo": "Una web y una app facilitarán el seguimiento en tiempo real de los resultados electorales del 29N",
-   "url": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/interior/Paginas/2026/261126-app-seguimiento-resultados-electorales.aspx?qfr=2",
-   "fuente": "La Moncloa · Ministerios",
-   "fecha": "2026-11-28T09:45:00+00:00"
-  },
-  {
-   "titulo": "29N: guía básica sobre las elecciones generales y el proceso electoral",
-   "url": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/interior/Paginas/guia-dudas-elecciones-generales-29n.aspx?qfr=42",
-   "fuente": "La Moncloa",
-   "fecha": "2026-11-27T12:34:00+00:00"
-  }
- ]
+    "actualizado":  "2026-11-29T00:28:52.4541103Z",
+    "total":  350,
+    "videos":  [
+                   {
+                       "id":  "LWviOSt-4H4",
+                       "titulo":  "Rueda de prensa posterior al Consejo de Ministros y Ministras  - 24 de noviembre",
+                       "canal":  "La Moncloa",
+                       "fecha":  "2026-11-24T23:59:54+00:00"
+                   },
+                   {
+                       "id":  "XdZapDu65ho",
+                       "titulo":  "El Gobierno amplía los permisos por nacimiento y fallecimiento",
+                       "canal":  "La Moncloa",
+                       "fecha":  "2026-11-24T18:56:36+00:00"
+                   },
+                   {
+                       "id":  "-K17-qJDqkY",
+                       "titulo":  "Encomienda de la Orden del Mérito Civil a Nevenka Fernández | Recursos Multimedia",
+                       "canal":  "La Moncloa",
+                       "fecha":  "2026-11-24T14:51:18+00:00"
+                   },
+                   {
+                       "id":  "P4fT-8zpGcw",
+                       "titulo":  "\"La finalidad de este impuesto es destinarlo a vivienda\", Arcadi España",
+                       "canal":  "La Moncloa",
+                       "fecha":  "2026-11-24T12:57:42+00:00"
+                   },
+                   {
+                       "id":  "xRHKxvKhUCI",
+                       "titulo":  "\"Permisos por fallecimiento hasta diez días en el primer grado de consanguinidad\", Yolanda Díaz",
+                       "canal":  "La Moncloa",
+                       "fecha":  "2026-11-24T12:54:28+00:00"
+                   },
+                   {
+                       "id":  "tUaAaiFi6fk",
+                       "titulo":  "Un escenario fuera de prisión",
+                       "canal":  "Ministerio del Interior",
+                       "fecha":  "2026-10-23T07:55:49+00:00"
+                   }
+               ],
+    "notas":  [
+                  {
+                      "titulo":  "Una web y una app facilitarán el seguimiento en tiempo real de los resultados electorales del 29N",
+                      "url":  "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/interior/Paginas/2026/261126-app-seguimiento-resultados-electorales.aspx?qfr=2",
+                      "fuente":  "La Moncloa - Ministerios",
+                      "fecha":  "2026-11-28T09:45:00.0000000Z"
+                  },
+                  {
+                      "titulo":  "Una web y una app facilitarán el seguimiento en tiempo real de los resultados electorales del 29N",
+                      "url":  "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/interior/Paginas/2026/261126-app-seguimiento-resultados-electorales.aspx?qfr=42",
+                      "fuente":  "La Moncloa",
+                      "fecha":  "2026-11-28T09:45:00.0000000Z"
+                  },
+                  {
+                      "titulo":  "29N: guía básica sobre las elecciones generales y el proceso electoral",
+                      "url":  "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/interior/Paginas/guia-dudas-elecciones-generales-29n.aspx?qfr=42",
+                      "fuente":  "La Moncloa",
+                      "fecha":  "2026-11-27T12:34:00.0000000Z"
+                  }
+              ]
 }
